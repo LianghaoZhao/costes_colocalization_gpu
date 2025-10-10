@@ -12,6 +12,7 @@ if __name__ == "__main__":
     parser.add_argument('--input',type=str)
     parser.add_argument('--gpu',type=str,default = "0")
     parser.add_argument('--batch',type=int,default = 150)
+    parser.add_argument('--plot',type=str,default=None)
     args = parser.parse_args()
     os.environ["CUDA_VISIBLE_DEVICES"] = args.gpu
     data = nd2.imread(args.input)
@@ -22,7 +23,8 @@ if __name__ == "__main__":
         data[1, :, :, :],
         max_frames=data.shape[1],  # Process all frames
         num_threads=1,  # Use 1 thread
-        batch_size=  args.batch
+        batch_size=  args.batch,
+        correlation_frames = args.plot
     )
 
     # Save results
