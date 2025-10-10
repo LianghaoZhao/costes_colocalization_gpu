@@ -86,6 +86,8 @@ class CostesColocalization:
         correlations = cp.where(valid_counts < 2, 1.0, correlations)
         correlations = cp.where(cp.isnan(correlations), 1.0, correlations)
         
+        correlations = cp.abs(correlations)
+
         return correlations
 
     def pearson_below_threshold(self, thr1, thr2):
@@ -102,6 +104,7 @@ class CostesColocalization:
 
         try:
             r = cp.corrcoef(ch1_below, ch2_below)[0, 1]
+            r = cp.abs(r)
             return float(r) if not cp.isnan(r) else 1.0
         except:
             return 1.0
