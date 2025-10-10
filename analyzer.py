@@ -5,7 +5,7 @@ import pandas as pd
 from frame_processor import process_video_colocalization_numpy
 
 
-def analyze_video_colocalization_numpy(ch1_array, ch2_array, max_frames=None, num_threads=4, plot_results=True, batch_size=150, correlation_frames="0"):
+def analyze_video_colocalization_numpy(ch1_array, ch2_array, max_frames=None, num_threads=4, plot_results_path=None, batch_size=150, correlation_frames="0"):
     """
     主函数：分析双通道视频共定位（使用 numpy 数组）
     
@@ -60,7 +60,7 @@ def analyze_video_colocalization_numpy(ch1_array, ch2_array, max_frames=None, nu
     print(f"平均M2系数: {df_results['M2'].mean():.3f}")
 
     # 可视化结果
-    if plot_results and len(frame_numbers) > 0:
+    if plot_results_path is not None and len(frame_numbers) > 0:
         fig, axes = plt.subplots(2, 3, figsize=(18, 12))
 
         # 阈值变化
@@ -112,15 +112,15 @@ def analyze_video_colocalization_numpy(ch1_array, ch2_array, max_frames=None, nu
         axes[1, 2].grid(True, alpha=0.3)
 
         plt.tight_layout()
-        plt.show()
-
-        # 显示指定帧的相关系数曲线
-        if correlations_data and len(correlations_data) > 0:
-            # 解析帧索引字符串
-            selected_frames = parse_frame_indices(correlation_frames, len(correlations_data))
-            
-            if selected_frames:
-                display_correlation_curves(correlations_data, selected_frames, frame_numbers)
+        plt.savefig(plot_results_path)
+        if correlation_frames is not None:
+            # 显示指定帧的相关系数曲线
+            if correlations_data and len(correlations_data) > 0:
+                # 解析帧索引字符串
+                selected_frames = parse_frame_indices(correlation_frames, len(correlations_data))
+                
+                if selected_frames:
+                    display_correlation_curves(correlations_data, selected_frames, frame_numbers)
 
     return df_results, results
 
