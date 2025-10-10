@@ -1,19 +1,28 @@
 # main.py
 import numpy as np
 import nd2
-from costes_coloc import analyze_video_colocalization_numpy
+import argparse
+import os
+from analyzer import analyze_video_colocalization_numpy
 
 
 if __name__ == "__main__":
     # Example with ND2 file
-    data = nd2.imread('/localdata/sujh/data/20250910/20250910 HeLa JW16 LT50 1s in 3min 10uM Rapamycin -7.nd2')
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--input',type=str)
+    parser.add_argument('--gpu',type=str,default = "0")
+    parser.add_argument('--batch',type=int,default = 150)
+    args = parser.parse_args()
+    os.environ["CUDA_VISIBLE_DEVICES"] = args.gpu
+    data = nd2.imread(args.input)
     data = np.transpose(data, [1, 0, 2, 3])
 
     results_df, detailed_results = analyze_video_colocalization_numpy(
         data[0, :, :, :],
         data[1, :, :, :],
         max_frames=data.shape[1],  # Process all frames
-        num_threads=1  # Use 1 thread
+        num_threads=1,  # Use 1 thread
+        batch_size=  args.batch
     )
 
     # Save results

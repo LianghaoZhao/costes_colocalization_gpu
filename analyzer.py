@@ -2,10 +2,10 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import pandas as pd
-from .frame_processor import process_video_colocalization_numpy
+from frame_processor import process_video_colocalization_numpy
 
 
-def analyze_video_colocalization_numpy(ch1_array, ch2_array, max_frames=None, num_threads=4, plot_results=True):
+def analyze_video_colocalization_numpy(ch1_array, ch2_array, max_frames=None, num_threads=4, plot_results=True,batch_size = 150):
     """
     主函数：分析双通道视频共定位（使用 numpy 数组）
     """
@@ -16,7 +16,8 @@ def analyze_video_colocalization_numpy(ch1_array, ch2_array, max_frames=None, nu
         ch1_array,
         ch2_array,
         max_frames=max_frames,
-        num_threads=num_threads
+        num_threads=num_threads,
+        batch_size = batch_size
     )
 
     # 整理结果

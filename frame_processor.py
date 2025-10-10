@@ -1,14 +1,14 @@
 # costes_coloc/frame_processor.py
-from .costes_algorithm import CostesColocalization
+from costes_algorithm import CostesColocalization
 
 
 def process_frame(frame_data):
     """处理单个帧的函数"""
-    frame_idx, ch1_frame, ch2_frame = frame_data
+    frame_idx, ch1_frame, ch2_frame,batch_size = frame_data
 
     try:
         # 创建 Costes 分析器
-        costes = CostesColocalization(ch1_frame, ch2_frame)
+        costes = CostesColocalization(ch1_frame, ch2_frame,batch_size)
 
         # 计算阈值
         thr1, thr2, thresholds, correlations = costes.find_costes_thresholds()
@@ -40,7 +40,7 @@ def process_frame(frame_data):
         }
 
 
-def process_video_colocalization_numpy(ch1_array, ch2_array, max_frames=None, num_threads=4):
+def process_video_colocalization_numpy(ch1_array, ch2_array, max_frames=None, num_threads=4,batch_size=150):
     """
     处理双通道视频的共定位分析（使用 numpy 数组）
 
@@ -69,7 +69,7 @@ def process_video_colocalization_numpy(ch1_array, ch2_array, max_frames=None, nu
     for i in range(frames):
         ch1_frame = ch1_array[i]  # 形状: (height, width)
         ch2_frame = ch2_array[i]  # 形状: (height, width)
-        frame_data_list.append((i, ch1_frame, ch2_frame))
+        frame_data_list.append((i, ch1_frame, ch2_frame,batch_size))
 
     # 多线程处理
     results = []
