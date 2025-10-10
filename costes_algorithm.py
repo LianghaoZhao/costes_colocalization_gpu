@@ -58,36 +58,34 @@ class CostesColocalization:
         """计算批次相关系数"""
         n_batch, n_pixels = mask_matrix.shape
         
-        # 计算均值
+        # 计算有效像素数
         valid_counts = cp.sum(mask_matrix, axis=1)
-        valid_counts = cp.maximum(valid_counts, 1)  # 避免除零
         
-        ch1_means = cp.sum(ch1_data[None, :] * mask_matrix, axis=1) / valid_counts
-        ch2_means = cp.sum(ch2_data[None, :] * mask_matrix, axis=1) / valid_counts
+        MIN_PIXELS = 1000  
         
-        # 中心化数据
+        safe_valid_counts = cp.maximum(valid_counts, 1)
+        
+        ch1_means = cp.sum(ch1_data[None, :] * mask_matrix, axis=1) / safe_valid_counts
+        ch2_means = cp.sum(ch2_data[None, :] * mask_matrix, axis=1) / safe_valid_counts
+        
         ch1_centered = ch1_data[None, :] - ch1_means[:, None]
         ch2_centered = ch2_data[None, :] - ch2_means[:, None]
         
-        # 应用掩码
         ch1_masked = ch1_centered * mask_matrix
         ch2_masked = ch2_centered * mask_matrix
         
-        # 计算协方差和标准差
         covariances = cp.sum(ch1_masked * ch2_masked, axis=1)
         var1 = cp.sum(ch1_masked * ch1_masked, axis=1)
         var2 = cp.sum(ch2_masked * ch2_masked, axis=1)
         
-        # 计算相关系数
         denominators = cp.sqrt(var1 * var2)
         correlations = cp.where(denominators > 0, covariances / denominators, 1.0)
-        
-        # 处理点数太少的情况
-        correlations = cp.where(valid_counts < 2, 1.0, correlations)
         correlations = cp.where(cp.isnan(correlations), 1.0, correlations)
         
+        correlations = cp.where(valid_counts < MIN_PIXELS, 1.0, correlations)
+        
         correlations = cp.abs(correlations)
-
+        
         return correlations
 
     def pearson_below_threshold(self, thr1, thr2):
